@@ -1,0 +1,196 @@
+import crypto from 'node:crypto';
+
+export function hashPasswordSha256(password) {
+  return crypto.createHash('sha256').update(password).digest('hex');
+}
+
+export function createSeedData(defaultPasswordHash = hashPasswordSha256('pulseworks123')) {
+  const workspaceId = 'ws-pulseworks-1';
+  return {
+    workspaces: [
+      {
+        id: workspaceId,
+        name: 'PulseWorks AI',
+        environment: 'development',
+        aiModel: 'Pulse-4o Mini',
+        maxUploadMb: 5,
+        retentionDays: 90,
+      },
+    ],
+    users: [
+      {
+        id: 'usr-1',
+        name: 'Kavya Sharma',
+        email: 'demo@college.edu',
+        passwordHash: defaultPasswordHash,
+        role: 'Admin',
+        workspaceId,
+        avatarInitials: 'KS',
+        status: 'Active',
+      },
+      {
+        id: 'usr-2',
+        name: 'Arjun Mehta',
+        email: 'arjun@college.edu',
+        passwordHash: defaultPasswordHash,
+        role: 'Member',
+        workspaceId,
+        avatarInitials: 'AM',
+        status: 'Active',
+      },
+      {
+        id: 'usr-3',
+        name: 'Priya Nair',
+        email: 'priya@college.edu',
+        passwordHash: defaultPasswordHash,
+        role: 'Editor',
+        workspaceId,
+        avatarInitials: 'PN',
+        status: 'Active',
+      },
+    ],
+    tasks: [
+      {
+        id: 'task-1',
+        workspaceId,
+        title: 'Prepare Q4 report',
+        description:
+          'Compile Q4 revenue metrics, department KPIs, and visual charts from the finance workbook. Ensure executive summary highlights year-over-year growth of 24% and key operational risks for Q1.',
+        status: 'Doing',
+        priority: 'High',
+        dueDate: '2026-12-05',
+        assignee: 'Kavya Sharma',
+        createdAt: '2026-11-28T09:30:00.000Z',
+        updatedAt: '2026-12-04T14:15:00.000Z',
+        attachments: [
+          {
+            id: 'att-1',
+            name: 'report.png',
+            sizeBytes: 1258291,
+            mimeType: 'image/png',
+            url: null,
+            uploadedAt: '2026-12-01T10:00:00.000Z',
+          },
+          {
+            id: 'att-2',
+            name: 'chart.jpg',
+            sizeBytes: 838860,
+            mimeType: 'image/jpeg',
+            url: null,
+            uploadedAt: '2026-12-02T11:20:00.000Z',
+          },
+        ],
+        aiSummary: null,
+      },
+      {
+        id: 'task-2',
+        workspaceId,
+        title: 'Finalize sprint backlog',
+        description:
+          'Review incoming feature requests with engineering leads, estimate story points, and lock scope for Sprint 14.',
+        status: 'To do',
+        priority: 'Medium',
+        dueDate: '2026-12-05',
+        assignee: 'Arjun Mehta',
+        createdAt: '2026-11-29T11:00:00.000Z',
+        updatedAt: '2026-12-01T08:45:00.000Z',
+        attachments: [],
+        aiSummary: null,
+      },
+      {
+        id: 'task-3',
+        workspaceId,
+        title: 'Audit API rate limits',
+        description:
+          'Verify gateway throttling thresholds on /api/tasks and document burst allowances for enterprise tenants.',
+        status: 'Done',
+        priority: 'Medium',
+        dueDate: '2026-12-05',
+        assignee: 'Priya Nair',
+        createdAt: '2026-11-25T15:10:00.000Z',
+        updatedAt: '2026-12-03T17:00:00.000Z',
+        attachments: [],
+        aiSummary: null,
+      },
+      {
+        id: 'task-4',
+        workspaceId,
+        title: 'Design onboarding checklist',
+        description:
+          'Create a 5-step interactive onboarding flow for new college workspace admins with sample templates.',
+        status: 'Doing',
+        priority: 'Medium',
+        dueDate: '2026-12-05',
+        assignee: 'Kavya Sharma',
+        createdAt: '2026-11-30T10:15:00.000Z',
+        updatedAt: '2026-12-04T09:00:00.000Z',
+        attachments: [],
+        aiSummary: null,
+      },
+      {
+        id: 'task-5',
+        workspaceId,
+        title: 'Deploy staging webhook',
+        description:
+          'Configure Slack and email webhook alerts for failed background jobs in the staging environment.',
+        status: 'Done',
+        priority: 'Low',
+        dueDate: '2026-12-05',
+        assignee: 'Arjun Mehta',
+        createdAt: '2026-11-26T12:00:00.000Z',
+        updatedAt: '2026-12-02T16:30:00.000Z',
+        attachments: [],
+        aiSummary: null,
+      },
+      {
+        id: 'task-6',
+        workspaceId,
+        title: 'Review security posture',
+        description:
+          'Run dependency vulnerability scan, rotate staging API keys, and update RBAC permission matrix.',
+        status: 'To do',
+        priority: 'High',
+        dueDate: '2026-12-05',
+        assignee: 'Priya Nair',
+        createdAt: '2026-12-01T09:00:00.000Z',
+        updatedAt: '2026-12-04T10:20:00.000Z',
+        attachments: [],
+        aiSummary: null,
+      },
+    ],
+    activities: [
+      {
+        id: 'act-1',
+        workspaceId,
+        actor: 'Kavya Sharma',
+        actorInitials: 'KS',
+        action: 'uploaded chart.jpg to Prepare Q4 report',
+        timestamp: '2026-12-06T15:10:00.000Z',
+      },
+      {
+        id: 'act-2',
+        workspaceId,
+        actor: 'Priya Nair',
+        actorInitials: 'PN',
+        action: 'marked Audit API rate limits as Done',
+        timestamp: '2026-12-06T13:45:00.000Z',
+      },
+      {
+        id: 'act-3',
+        workspaceId,
+        actor: 'Arjun Mehta',
+        actorInitials: 'AM',
+        action: 'marked Deploy staging webhook as Done',
+        timestamp: '2026-12-06T11:20:00.000Z',
+      },
+      {
+        id: 'act-4',
+        workspaceId,
+        actor: 'Kavya Sharma',
+        actorInitials: 'KS',
+        action: 'created task Design onboarding checklist',
+        timestamp: '2026-12-05T16:05:00.000Z',
+      },
+    ],
+  };
+}
