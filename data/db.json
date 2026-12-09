@@ -1,0 +1,209 @@
+{
+  "workspaces": [
+    {
+      "id": "ws-pulseworks-1",
+      "name": "PulseWorks AI",
+      "environment": "development",
+      "aiModel": "Pulse-4o Mini",
+      "maxUploadMb": 5,
+      "retentionDays": 90
+    }
+  ],
+  "users": [
+    {
+      "id": "usr-1",
+      "name": "Kavya Sharma",
+      "email": "demo@college.edu",
+      "passwordHash": "a6419aec0d090d15f68e4ddef5a0bf7f7a32e74a9d644f048790c8c2b2f96da0",
+      "role": "Admin",
+      "workspaceId": "ws-pulseworks-1",
+      "avatarInitials": "KS",
+      "status": "Active"
+    },
+    {
+      "id": "usr-2",
+      "name": "Arjun Mehta",
+      "email": "arjun@college.edu",
+      "passwordHash": "a6419aec0d090d15f68e4ddef5a0bf7f7a32e74a9d644f048790c8c2b2f96da0",
+      "role": "Member",
+      "workspaceId": "ws-pulseworks-1",
+      "avatarInitials": "AM",
+      "status": "Active"
+    },
+    {
+      "id": "usr-3",
+      "name": "Priya Nair",
+      "email": "priya@college.edu",
+      "passwordHash": "a6419aec0d090d15f68e4ddef5a0bf7f7a32e74a9d644f048790c8c2b2f96da0",
+      "role": "Editor",
+      "workspaceId": "ws-pulseworks-1",
+      "avatarInitials": "PN",
+      "status": "Active"
+    }
+  ],
+  "sessions": {
+    "7ea6d5de8fbe73dbc230fb25b673bccfb8b251e7b59690fa": "usr-1",
+    "4bd40f9606fc4c82f89a4333f399b76ce0dd896ed7b269da": "usr-1"
+  },
+  "tasks": [
+    {
+      "id": "task-1",
+      "workspaceId": "ws-pulseworks-1",
+      "title": "Prepare Q4 report",
+      "description": "Compile Q4 revenue metrics, department KPIs, and visual charts from the finance workbook. Ensure executive summary highlights year-over-year growth of 24% and key operational risks for Q1.",
+      "status": "Doing",
+      "priority": "High",
+      "dueDate": "2026-12-05",
+      "assignee": "Kavya Sharma",
+      "createdAt": "2026-11-28T09:30:00.000Z",
+      "updatedAt": "2026-12-04T14:15:00.000Z",
+      "attachments": [
+        {
+          "id": "att-1",
+          "name": "report.png",
+          "sizeBytes": 1258291,
+          "mimeType": "image/png",
+          "url": null,
+          "uploadedAt": "2026-12-01T10:00:00.000Z"
+        },
+        {
+          "id": "att-2",
+          "name": "chart.jpg",
+          "sizeBytes": 838860,
+          "mimeType": "image/jpeg",
+          "url": null,
+          "uploadedAt": "2026-12-02T11:20:00.000Z"
+        }
+      ],
+      "aiSummary": {
+        "headline": "Prepare Q4 report (Doing · High priority)",
+        "bullets": [
+          "Compile Q4 revenue metrics, department KPIs, and visual charts from the finance workbook. Ensure executive summary highlights year-over-year growth of 24% and key operational risks for Q1.",
+          "Target due date is 2026-12-05, currently assigned to Kavya Sharma.",
+          "Supporting visual evidence includes report.png, chart.jpg."
+        ],
+        "generatedAt": "2026-12-06T16:18:42.481Z"
+      }
+    },
+    {
+      "id": "task-2",
+      "workspaceId": "ws-pulseworks-1",
+      "title": "Finalize sprint backlog",
+      "description": "Review incoming feature requests with engineering leads, estimate story points, and lock scope for Sprint 14.",
+      "status": "To do",
+      "priority": "Medium",
+      "dueDate": "2026-12-05",
+      "assignee": "Arjun Mehta",
+      "createdAt": "2026-11-29T11:00:00.000Z",
+      "updatedAt": "2026-12-01T08:45:00.000Z",
+      "attachments": [],
+      "aiSummary": null
+    },
+    {
+      "id": "task-3",
+      "workspaceId": "ws-pulseworks-1",
+      "title": "Audit API rate limits",
+      "description": "Verify gateway throttling thresholds on /api/tasks and document burst allowances for enterprise tenants.",
+      "status": "Done",
+      "priority": "Medium",
+      "dueDate": "2026-12-05",
+      "assignee": "Priya Nair",
+      "createdAt": "2026-11-25T15:10:00.000Z",
+      "updatedAt": "2026-12-03T17:00:00.000Z",
+      "attachments": [],
+      "aiSummary": null
+    },
+    {
+      "id": "task-4",
+      "workspaceId": "ws-pulseworks-1",
+      "title": "Design onboarding checklist",
+      "description": "Create a 5-step interactive onboarding flow for new college workspace admins with sample templates.",
+      "status": "Doing",
+      "priority": "Medium",
+      "dueDate": "2026-12-05",
+      "assignee": "Kavya Sharma",
+      "createdAt": "2026-11-30T10:15:00.000Z",
+      "updatedAt": "2026-12-04T09:00:00.000Z",
+      "attachments": [],
+      "aiSummary": null
+    },
+    {
+      "id": "task-5",
+      "workspaceId": "ws-pulseworks-1",
+      "title": "Deploy staging webhook",
+      "description": "Configure Slack and email webhook alerts for failed background jobs in the staging environment.",
+      "status": "Done",
+      "priority": "Low",
+      "dueDate": "2026-12-05",
+      "assignee": "Arjun Mehta",
+      "createdAt": "2026-11-26T12:00:00.000Z",
+      "updatedAt": "2026-12-02T16:30:00.000Z",
+      "attachments": [],
+      "aiSummary": null
+    },
+    {
+      "id": "task-6",
+      "workspaceId": "ws-pulseworks-1",
+      "title": "Review security posture",
+      "description": "Run dependency vulnerability scan, rotate staging API keys, and update RBAC permission matrix.",
+      "status": "To do",
+      "priority": "High",
+      "dueDate": "2026-12-05",
+      "assignee": "Priya Nair",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "updatedAt": "2026-12-04T10:20:00.000Z",
+      "attachments": [],
+      "aiSummary": null
+    }
+  ],
+  "activities": [
+    {
+      "id": "act-1796573922495-1d65",
+      "workspaceId": "ws-pulseworks-1",
+      "actor": "Kavya Sharma",
+      "actorInitials": "KS",
+      "action": "asked AI about Prepare Q4 report",
+      "timestamp": "2026-12-06T16:18:42.495Z"
+    },
+    {
+      "id": "act-1796573922481-y6qj",
+      "workspaceId": "ws-pulseworks-1",
+      "actor": "Kavya Sharma",
+      "actorInitials": "KS",
+      "action": "generated AI summary for Prepare Q4 report",
+      "timestamp": "2026-12-06T16:18:42.481Z"
+    },
+    {
+      "id": "act-1",
+      "workspaceId": "ws-pulseworks-1",
+      "actor": "Kavya Sharma",
+      "actorInitials": "KS",
+      "action": "uploaded chart.jpg to Prepare Q4 report",
+      "timestamp": "2026-12-06T15:10:00.000Z"
+    },
+    {
+      "id": "act-2",
+      "workspaceId": "ws-pulseworks-1",
+      "actor": "Priya Nair",
+      "actorInitials": "PN",
+      "action": "marked Audit API rate limits as Done",
+      "timestamp": "2026-12-06T13:45:00.000Z"
+    },
+    {
+      "id": "act-3",
+      "workspaceId": "ws-pulseworks-1",
+      "actor": "Arjun Mehta",
+      "actorInitials": "AM",
+      "action": "marked Deploy staging webhook as Done",
+      "timestamp": "2026-12-06T11:20:00.000Z"
+    },
+    {
+      "id": "act-4",
+      "workspaceId": "ws-pulseworks-1",
+      "actor": "Kavya Sharma",
+      "actorInitials": "KS",
+      "action": "created task Design onboarding checklist",
+      "timestamp": "2026-12-05T16:05:00.000Z"
+    }
+  ]
+}
