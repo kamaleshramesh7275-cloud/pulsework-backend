@@ -13,6 +13,7 @@ test("Register API - valid and invalid requests", async () => {
   expect(created.status).toBe(201);
   expect(created.body.token).toBeDefined();
   expect(created.body.user.email).toBe("newuser@college.edu");
+  expect(created.body.user.role).toBe("Admin");
 
   const invalid = await request(app)
     .post("/api/auth/register")
@@ -29,16 +30,17 @@ test("Register API - valid and invalid requests", async () => {
   expect(duplicate.status).toBe(409);
 });
 
-test("Login API - valid and invalid requests", async () => {
-  const login = await request(app)
+test("Login API - admin username and invalid requests", async () => {
+  const adminLogin = await request(app)
     .post("/api/auth/login")
-    .send({ email: "demo@college.edu", password: "pulseworks123" });
-  expect(login.status).toBe(200);
-  expect(login.body.token).toBeDefined();
+    .send({ email: "admin", password: "admin123" });
+  expect(adminLogin.status).toBe(200);
+  expect(adminLogin.body.token).toBeDefined();
+  expect(adminLogin.body.user.role).toBe("Admin");
 
   const invalid = await request(app)
     .post("/api/auth/login")
-    .send({ email: "demo@college.edu", password: "wrongpassword" });
+    .send({ email: "admin", password: "wrongpassword" });
   expect(invalid.status).toBe(401);
 });
 
@@ -48,7 +50,7 @@ test("Dashboard API - valid and invalid requests", async () => {
 
   const login = await request(app)
     .post("/api/auth/login")
-    .send({ email: "demo@college.edu", password: "pulseworks123" });
+    .send({ email: "admin", password: "admin123" });
   const token = login.body.token;
 
   const tasks = await request(app)
@@ -70,7 +72,7 @@ test("Analytics API - valid and invalid requests", async () => {
 
   const login = await request(app)
     .post("/api/auth/login")
-    .send({ email: "demo@college.edu", password: "pulseworks123" });
+    .send({ email: "admin", password: "admin123" });
   const token = login.body.token;
 
   const analytics = await request(app)
@@ -84,4 +86,33 @@ test("Analytics API - valid and invalid requests", async () => {
     highPriority: 2,
     completionRate: 33,
   });
+});
+
+test("RBAC enforcement - Admin vs Member permissions", async () => {
+  const memberLogin = await request(app)
+    .post("/api/auth/login")
+    .send({ email: "arjun@college.edu", password: "pulseworks123" });
+  const memberToken = memberLogin.body.token;
+
+  const memberDelete = await request(app)
+    .delete("/api/tasks/task-2")
+    .set("Authorization", `Bearer ${memberToken}`);
+  expect(memberDelete.status).toBe(403);
+
+  const memberSettings = await request(app)
+    .patch("/api/workspace")
+    .set("Authorization", `Bearer ${memberToken}`)
+    .send({ name: "Blocked" });
+  expect(memberSettings.status).toBe(403);
+
+  const adminLogin = await request(app)
+    .post("/api/auth/login")
+    .send({ email: "admin", password: "admin123" });
+  const adminToken = adminLogin.body.token;
+
+  const adminSettings = await request(app)
+    .patch("/api/workspace")
+    .set("Authorization", `Bearer ${adminToken}`)
+    .send({ name: "PulseWorks AI Updated" });
+  expect(adminSettings.status).toBe(200);
 });

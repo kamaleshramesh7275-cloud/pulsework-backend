@@ -144,6 +144,39 @@ async function requireAuth(req, res, next) {
   }
 }
 
+const ROLE_PERMISSIONS = {
+  Admin: [
+    'View tasks, activity feed & analytics',
+    'Create & update tasks, upload attachments & run AI tools',
+    'Delete tasks & remove attachments',
+    'Update workspace settings & AI model',
+    'Manage team roles & member status',
+  ],
+  Editor: [
+    'View tasks, activity feed & analytics',
+    'Create & update tasks, upload attachments & run AI tools',
+    'Delete tasks & remove attachments',
+  ],
+  Member: [
+    'View tasks, activity feed & analytics',
+    'Create & update tasks, upload attachments & run AI tools',
+  ],
+};
+
+function requireRole(...allowedRoles) {
+  return (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+    if (!allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({
+        error: `Forbidden: requires ${allowedRoles.join(' or ')} role`,
+      });
+    }
+    next();
+  };
+}
+
 async function logActivity(workspaceId, user, action) {
   const item = {
     id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -163,14 +196,15 @@ app.get('/api/health', (_req, res) => {
 // Auth routes
 app.post('/api/auth/login', async (req, res, next) => {
   try {
-    const { email, password } = req.body || {};
-    if (!email || !password) {
-      return res.status(401).json({ error: 'Invalid email or password' });
+    const { email, username, password } = req.body || {};
+    const identifier = email || username;
+    if (!identifier || !password) {
+      return res.status(401).json({ error: 'Invalid username/email or password' });
     }
-    const user = await store.findUserByEmail(email);
+    const user = await store.findUserByLogin(identifier);
     const valid = user && (await verifyPassword(password, user.passwordHash));
     if (!valid) {
-      return res.status(401).json({ error: 'Invalid email or password' });
+      return res.status(401).json({ error: 'Invalid username/email or password' });
     }
     if (user.status === 'Suspended') {
       return res.status(403).json({ error: 'Account is suspended' });
@@ -182,6 +216,7 @@ app.post('/api/auth/login', async (req, res, next) => {
       token,
       user: sanitizeUser(user),
       workspace,
+      permissions: ROLE_PERMISSIONS[user.role] || [],
     });
   } catch (err) {
     next(err);
@@ -228,6 +263,7 @@ app.post('/api/auth/register', async (req, res, next) => {
     const user = await store.createUser({
       id: `usr-${Date.now()}`,
       name: String(name).trim(),
+      username: normalizedEmail.split('@')[0],
       email: normalizedEmail,
       passwordHash: await hashPassword(password),
       role: 'Admin',
@@ -260,6 +296,7 @@ app.post('/api/auth/register', async (req, res, next) => {
       token,
       user: sanitizeUser(user),
       workspace,
+      permissions: ROLE_PERMISSIONS[user.role] || [],
     });
   } catch (err) {
     next(err);
@@ -272,6 +309,7 @@ app.get('/api/auth/me', requireAuth, async (req, res, next) => {
     res.json({
       user: sanitizeUser(req.user),
       workspace,
+      permissions: ROLE_PERMISSIONS[req.user.role] || [],
     });
   } catch (err) {
     next(err);
@@ -383,7 +421,7 @@ app.patch('/api/tasks/:id', requireAuth, async (req, res, next) => {
   }
 });
 
-app.delete('/api/tasks/:id', requireAuth, async (req, res, next) => {
+app.delete('/api/tasks/:id', requireAuth, requireRole('Admin', 'Editor'), async (req, res, next) => {
   try {
     const removed = await store.deleteTask(req.params.id, req.user.workspaceId);
     if (!removed) return res.status(404).json({ error: 'Task not found' });
@@ -432,7 +470,7 @@ app.post('/api/tasks/:id/attachments', requireAuth, async (req, res, next) => {
   }
 });
 
-app.delete('/api/tasks/:id/attachments/:attId', requireAuth, async (req, res, next) => {
+app.delete('/api/tasks/:id/attachments/:attId', requireAuth, requireRole('Admin', 'Editor'), async (req, res, next) => {
   try {
     const task = await store.findTask(req.params.id, req.user.workspaceId);
     if (!task) return res.status(404).json({ error: 'Task not found' });
@@ -590,13 +628,13 @@ app.get('/api/workspace', requireAuth, async (req, res, next) => {
     const workspace = await store.findWorkspaceById(req.user.workspaceId);
     const users = await store.findUsersByWorkspace(req.user.workspaceId);
     const members = users.map(sanitizeUser);
-    res.json({ workspace, members });
+    res.json({ workspace, members, rbacMatrix: ROLE_PERMISSIONS });
   } catch (err) {
     next(err);
   }
 });
 
-app.patch('/api/workspace', requireAuth, async (req, res, next) => {
+app.patch('/api/workspace', requireAuth, requireRole('Admin'), async (req, res, next) => {
   try {
     const { name, environment, aiModel, maxUploadMb, retentionDays } = req.body || {};
     const patch = {};
@@ -616,8 +654,11 @@ app.patch('/api/workspace', requireAuth, async (req, res, next) => {
   }
 });
 
-app.patch('/api/admin/members/:id', requireAuth, async (req, res, next) => {
+app.patch('/api/admin/members/:id', requireAuth, requireRole('Admin'), async (req, res, next) => {
   try {
+    if (req.params.id === req.user.id) {
+      return res.status(400).json({ error: 'You cannot change your own active admin access' });
+    }
     const { role, status } = req.body || {};
     const patch = {};
     if (role && ['Admin', 'Editor', 'Member'].includes(role)) patch.role = role;

@@ -4,7 +4,10 @@ export function hashPasswordSha256(password) {
   return crypto.createHash('sha256').update(password).digest('hex');
 }
 
-export function createSeedData(defaultPasswordHash = hashPasswordSha256('pulseworks123')) {
+export function createSeedData(
+  demoPasswordHash = hashPasswordSha256('pulseworks123'),
+  adminPasswordHash = hashPasswordSha256('admin123')
+) {
   const workspaceId = 'ws-pulseworks-1';
   return {
     workspaces: [
@@ -19,10 +22,22 @@ export function createSeedData(defaultPasswordHash = hashPasswordSha256('pulsewo
     ],
     users: [
       {
+        id: 'usr-admin',
+        name: 'System Admin',
+        username: 'admin',
+        email: 'admin@pulseworks.ai',
+        passwordHash: adminPasswordHash,
+        role: 'Admin',
+        workspaceId,
+        avatarInitials: 'AD',
+        status: 'Active',
+      },
+      {
         id: 'usr-1',
         name: 'Kavya Sharma',
+        username: 'kavya',
         email: 'demo@college.edu',
-        passwordHash: defaultPasswordHash,
+        passwordHash: demoPasswordHash,
         role: 'Admin',
         workspaceId,
         avatarInitials: 'KS',
@@ -31,8 +46,9 @@ export function createSeedData(defaultPasswordHash = hashPasswordSha256('pulsewo
       {
         id: 'usr-2',
         name: 'Arjun Mehta',
+        username: 'arjun',
         email: 'arjun@college.edu',
-        passwordHash: defaultPasswordHash,
+        passwordHash: demoPasswordHash,
         role: 'Member',
         workspaceId,
         avatarInitials: 'AM',
@@ -41,8 +57,9 @@ export function createSeedData(defaultPasswordHash = hashPasswordSha256('pulsewo
       {
         id: 'usr-3',
         name: 'Priya Nair',
+        username: 'priya',
         email: 'priya@college.edu',
-        passwordHash: defaultPasswordHash,
+        passwordHash: demoPasswordHash,
         role: 'Editor',
         workspaceId,
         avatarInitials: 'PN',

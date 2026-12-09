@@ -53,6 +53,16 @@ function createJsonStore({ dbPath, isTestRun }) {
       const target = String(email).trim().toLowerCase();
       return db.users.find((u) => u.email.toLowerCase() === target) || null;
     },
+    async findUserByLogin(identifier) {
+      const target = String(identifier).trim().toLowerCase();
+      return (
+        db.users.find(
+          (u) =>
+            u.email.toLowerCase() === target ||
+            (u.username && u.username.toLowerCase() === target)
+        ) || null
+      );
+    },
     async findUserById(id) {
       return db.users.find((u) => u.id === id) || null;
     },
@@ -115,14 +125,40 @@ function createMongoStore(mongoUri) {
 
   async function seedIfEmpty() {
     const existing = await WorkspaceModel.countDocuments();
-    if (existing > 0) return;
+    if (existing === 0) {
+      const [demoHash, adminHash] = await Promise.all([
+        bcrypt.hash('pulseworks123', 10),
+        bcrypt.hash('admin123', 10),
+      ]);
+      const seed = createSeedData(demoHash, adminHash);
+      await WorkspaceModel.insertMany(seed.workspaces);
+      await UserModel.insertMany(seed.users);
+      await TaskModel.insertMany(seed.tasks);
+      await ActivityModel.insertMany(seed.activities);
+      return;
+    }
 
-    const passwordHash = await bcrypt.hash('pulseworks123', 10);
-    const seed = createSeedData(passwordHash);
-    await WorkspaceModel.insertMany(seed.workspaces);
-    await UserModel.insertMany(seed.users);
-    await TaskModel.insertMany(seed.tasks);
-    await ActivityModel.insertMany(seed.activities);
+    // Ensure the default admin/admin123 account exists even on previously seeded databases
+    const hasAdmin = await UserModel.findOne({
+      $or: [{ username: 'admin' }, { email: 'admin@pulseworks.ai' }],
+    });
+    if (!hasAdmin) {
+      const defaultWorkspace = await WorkspaceModel.findOne();
+      if (defaultWorkspace) {
+        const adminHash = await bcrypt.hash('admin123', 10);
+        await UserModel.create({
+          id: 'usr-admin',
+          name: 'System Admin',
+          username: 'admin',
+          email: 'admin@pulseworks.ai',
+          passwordHash: adminHash,
+          role: 'Admin',
+          workspaceId: defaultWorkspace.id,
+          avatarInitials: 'AD',
+          status: 'Active',
+        });
+      }
+    }
   }
 
   return {
@@ -133,7 +169,7 @@ function createMongoStore(mongoUri) {
           if (process.platform === 'win32') {
             dns.setServers(['8.8.8.8', '1.1.1.1']);
           }
-          await mongoose.connect(mongoUri);
+          await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 8000 });
           await seedIfEmpty();
         })().catch((err) => {
           initPromise = null;
@@ -150,11 +186,19 @@ function createMongoStore(mongoUri) {
     },
     async updateWorkspace(id, patch) {
       return cleanDoc(
-        await WorkspaceModel.findOneAndUpdate({ id }, { $set: patch }, { new: true })
+        await WorkspaceModel.findOneAndUpdate({ id }, { $set: patch }, { returnDocument: 'after' })
       );
     },
     async findUserByEmail(email) {
       return cleanDoc(await UserModel.findOne({ email: String(email).trim().toLowerCase() }));
+    },
+    async findUserByLogin(identifier) {
+      const target = String(identifier).trim().toLowerCase();
+      return cleanDoc(
+        await UserModel.findOne({
+          $or: [{ email: target }, { username: target }],
+        })
+      );
     },
     async findUserById(id) {
       return cleanDoc(await UserModel.findOne({ id }));
@@ -171,7 +215,7 @@ function createMongoStore(mongoUri) {
         await UserModel.findOneAndUpdate(
           { id, workspaceId },
           { $set: patch },
-          { new: true }
+          { returnDocument: 'after' }
         )
       );
     },
@@ -190,7 +234,7 @@ function createMongoStore(mongoUri) {
         await TaskModel.findOneAndUpdate(
           { id, workspaceId },
           { $set: patch },
-          { new: true }
+          { returnDocument: 'after' }
         )
       );
     },
